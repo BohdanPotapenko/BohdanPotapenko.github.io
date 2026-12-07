@@ -212,3 +212,10 @@ zetaglobal.net, 525, RESELLER
 rubiconproject.com, 22884, DIRECT, 0bfd66d529a55807
 pubmatic.com, 159856, DIRECT, 5d62403b186f2ace
 inmobi.com, b86aff4a8f1a4dbfbf2fc265d16c35c7, DIRECT, 83e75a7ae333ca9d
+onetag.com, 98c87768772aac8, DIRECT
+onetag.com, 98c87768772aac8-OB, DIRECT
+appnexus.com, 13099, RESELLER
+pubmatic.com, 161593, RESELLER, 5d62403b186f2ace
+rubiconproject.com, 11006, RESELLER, 0bfd66d529a55807
+video.unrulymedia.com, 586616193, RESELLER
+smartadserver.com, 4111, RESELLER
