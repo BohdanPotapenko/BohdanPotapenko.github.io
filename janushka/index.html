@@ -34,13 +34,13 @@
   button { font: inherit; color: inherit; cursor: pointer; }
   :focus-visible { outline: 3px solid var(--gold); outline-offset: 3px; }
 
-  #app { width: min(100%, 560px); margin: 0 auto; padding: 18px 16px 40px; display: flex; flex-direction: column; gap: 18px; min-height: 100vh; }
+  #app { width: min(100%, 560px); margin: 0 auto; padding: 46px 16px 40px; /* зверху місце під плашку «Підключено», щоб вона не закривала бали */ display: flex; flex-direction: column; gap: 18px; min-height: 100vh; }
   body.host #app { width: min(100%, 980px); }
   section, .panel { display: flex; flex-direction: column; gap: 18px; }
 
   h1, h2, .display { font-family: var(--display); font-weight: 900; letter-spacing: -0.02em; margin: 0; text-wrap: balance; }
 
-  .net { position: fixed; top: 10px; right: 10px; z-index: 10; font-size: 12px; padding: 4px 10px; border-radius: 999px; background: var(--panel); border: 1px solid var(--line); color: var(--mute); }
+  .net { position: absolute; top: 10px; right: 10px; z-index: 10; font-size: 12px; padding: 4px 10px; border-radius: 999px; background: var(--panel); border: 1px solid var(--line); color: var(--mute); }
   .net::before { content: ""; display: inline-block; width: 8px; height: 8px; border-radius: 50%; margin-right: 6px; background: var(--miss); }
   .net.up::before { background: var(--hit); }
 
