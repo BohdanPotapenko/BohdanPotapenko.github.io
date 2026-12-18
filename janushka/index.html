@@ -1,0 +1,1242 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Янушка корпорейшен</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Onest:wght@400;500;700&family=Unbounded:wght@500;700;900&display=swap" rel="stylesheet">
+<style>
+  /* Палітра: темна графітова основа, золото яблучка, зелений для влучання, корал для промаху.
+     Гравець: одна колонка до 560px. Ведучий: широкий екран для проєктора. */
+  :root {
+    --bg: #0e1a20;
+    --panel: #16262e;
+    --line: #27404b;
+    --ink: #eef3ee;
+    --mute: #8ea4ac;
+    --gold: #f6c945;
+    --hit: #3ddc97;
+    --miss: #ff6b5a;
+    --display: "Unbounded", "Arial Black", system-ui, sans-serif;
+    --body: "Onest", system-ui, -apple-system, "Segoe UI", sans-serif;
+    color-scheme: dark;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; min-height: 100%; background: var(--bg); color: var(--ink); }
+  body {
+    font-family: var(--body); font-size: 17px; line-height: 1.45;
+    background: radial-gradient(900px 500px at 50% -10%, #1b3540 0%, transparent 70%), var(--bg);
+    background-color: var(--bg);
+  }
+  [hidden] { display: none !important; }
+  button { font: inherit; color: inherit; cursor: pointer; }
+  :focus-visible { outline: 3px solid var(--gold); outline-offset: 3px; }
+
+  #app { width: min(100%, 560px); margin: 0 auto; padding: 18px 16px 40px; display: flex; flex-direction: column; gap: 18px; min-height: 100vh; }
+  body.host #app { width: min(100%, 980px); }
+  section, .panel { display: flex; flex-direction: column; gap: 18px; }
+
+  h1, h2, .display { font-family: var(--display); font-weight: 900; letter-spacing: -0.02em; margin: 0; text-wrap: balance; }
+
+  .net { position: fixed; top: 10px; right: 10px; z-index: 10; font-size: 12px; padding: 4px 10px; border-radius: 999px; background: var(--panel); border: 1px solid var(--line); color: var(--mute); }
+  .net::before { content: ""; display: inline-block; width: 8px; height: 8px; border-radius: 50%; margin-right: 6px; background: var(--miss); }
+  .net.up::before { background: var(--hit); }
+
+  .btn {
+    border: 0; border-radius: 16px; padding: 16px 22px; font-weight: 700; font-size: 18px;
+    background: var(--gold); color: #1a1500; width: 100%;
+    box-shadow: 0 6px 0 #b8912a, 0 14px 30px rgba(246,201,69,.18);
+    transition: transform .08s, box-shadow .08s;
+  }
+  .btn:active { transform: translateY(4px); box-shadow: 0 2px 0 #b8912a, 0 6px 14px rgba(246,201,69,.18); }
+  .btn.ghost { background: transparent; color: var(--ink); border: 2px solid var(--line); box-shadow: none; }
+  .btn.ghost:active { transform: none; background: var(--panel); }
+  .btn[disabled] { opacity: .4; pointer-events: none; }
+  .btn.pulse { animation: glow 1s ease-in-out infinite alternate; }
+  @keyframes glow { from { box-shadow: 0 6px 0 #b8912a, 0 0 0 rgba(246,201,69,0); } to { box-shadow: 0 6px 0 #b8912a, 0 0 34px rgba(246,201,69,.55); } }
+
+  /* ---------- головна ---------- */
+  .hero { padding-top: 22px; display: flex; flex-direction: column; gap: 14px; }
+  .target {
+    width: 92px; height: 92px; border-radius: 50%;
+    background: radial-gradient(circle, var(--gold) 0 9%, var(--bg) 9% 22%, var(--gold) 22% 34%, var(--bg) 34% 48%, var(--gold) 48% 60%, var(--bg) 60% 74%, var(--hit) 74% 100%);
+    box-shadow: 0 0 0 4px var(--bg), 0 0 0 6px var(--line), 0 20px 50px rgba(246,201,69,.15);
+    animation: spin 14s linear infinite;
+  }
+  @keyframes spin { to { transform: rotate(360deg); } }
+  .hero h1 { font-size: clamp(30px, 9.4vw, 52px); line-height: 1.04; }
+  .hero h1 em { display: block; font-style: normal; color: var(--gold); }
+  .game { font-family: var(--display); font-weight: 500; font-size: 13px; letter-spacing: .12em; text-transform: uppercase; color: var(--mute); }
+  .lead { color: var(--mute); margin: 0; font-size: 18px; max-width: 46ch; }
+  .rules { display: grid; gap: 10px; margin: 0; padding: 0; list-style: none; }
+  .rules li { display: flex; align-items: center; gap: 14px; background: var(--panel); border: 1px solid var(--line); border-radius: 16px; padding: 12px 16px; }
+  .rules b { font-family: var(--display); font-size: 22px; min-width: 2.6ch; text-align: right; font-variant-numeric: tabular-nums; }
+  .rules .g { color: var(--gold); } .rules .h { color: var(--hit); } .rules .m { color: var(--miss); }
+  .card { background: var(--panel); border: 1px solid var(--line); border-radius: 20px; padding: 16px; display: flex; flex-direction: column; gap: 14px; }
+  .field { display: flex; flex-direction: column; gap: 6px; }
+  .field label { color: var(--mute); font-size: 14px; }
+  .field input {
+    font: inherit; font-size: 18px; color: var(--ink); background: var(--bg);
+    border: 2px solid var(--line); border-radius: 14px; padding: 14px 16px; width: 100%;
+  }
+  .field input:focus { border-color: var(--gold); outline: none; }
+  .field input.code { font-family: var(--display); font-weight: 700; font-size: 26px; letter-spacing: .3em; text-transform: uppercase; text-align: center; }
+  .note { color: var(--mute); font-size: 14px; margin: 0; min-height: 1.4em; }
+  .note.warn { color: var(--gold); }
+  .note.bad { color: var(--miss); }
+
+  /* ---------- очікування і раунд ---------- */
+  .waitcard { margin-top: 10vh; display: flex; flex-direction: column; gap: 14px; align-items: flex-start; }
+  .live { width: 18px; height: 18px; border-radius: 50%; background: var(--hit); animation: ping 1.4s ease-out infinite; }
+  @keyframes ping { 0% { box-shadow: 0 0 0 0 rgba(61,220,151,.6); } 100% { box-shadow: 0 0 0 22px rgba(61,220,151,0); } }
+  .waitcard h2 { font-size: clamp(26px, 8vw, 38px); line-height: 1.1; }
+  .waitcard p { margin: 0; color: var(--mute); }
+  .round-card { margin-top: 8vh; display: flex; flex-direction: column; gap: 14px; }
+  .round-num { font-family: var(--display); font-weight: 700; color: var(--gold); letter-spacing: .08em; font-size: 15px; }
+  .round-card h2 { font-size: clamp(32px, 9vw, 46px); line-height: 1.05; }
+  .round-card p { margin: 0; color: var(--mute); }
+  .round-big { font-family: var(--display); font-weight: 900; font-size: 140px; line-height: .8; color: transparent; -webkit-text-stroke: 2px var(--line); }
+
+  /* ---------- питання ---------- */
+  .top { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; font-size: 14px; color: var(--mute); }
+  .top .score { font-family: var(--display); font-weight: 700; color: var(--ink); font-size: 16px; font-variant-numeric: tabular-nums; }
+  .top .score small { color: var(--mute); font-family: var(--body); font-weight: 400; font-size: 13px; }
+  .dots { display: grid; grid-template-columns: repeat(25, 1fr); gap: 3px; }
+  .dots i { height: 6px; border-radius: 3px; background: var(--line); }
+  .dots i:nth-child(5n+1):not(:first-child) { margin-left: 5px; }
+  .dots i.cur { background: var(--ink); }
+  .dots i.p5 { background: var(--gold); } .dots i.p4 { background: var(--hit); } .dots i.p0 { background: #5a3a3a; }
+  .rtag { color: var(--gold); font-size: 14px; font-weight: 700; letter-spacing: .02em; }
+  .question { font-family: var(--display); font-weight: 700; font-size: clamp(20px, 5.6vw, 26px); line-height: 1.25; margin: 0; text-wrap: balance; }
+  body.host .question { font-size: clamp(24px, 3.6vw, 40px); }
+
+  .timer { display: flex; align-items: center; gap: 12px; }
+  .tbar { flex: 1; height: 12px; border-radius: 6px; background: var(--panel); border: 1px solid var(--line); overflow: hidden; }
+  .tfill { height: 100%; background: var(--hit); transform-origin: left center; will-change: transform; }
+  .timer.warn .tfill { background: var(--gold); }
+  .timer.crit .tfill { background: var(--miss); }
+  .tnum { font-family: var(--display); font-weight: 900; font-size: 30px; min-width: 2ch; text-align: right; font-variant-numeric: tabular-nums; line-height: 1; }
+  body.host .tnum { font-size: 56px; }
+  body.host .tbar { height: 18px; border-radius: 9px; }
+  .timer.crit .tnum { color: var(--miss); animation: pulse .5s ease-in-out infinite alternate; }
+  @keyframes pulse { to { transform: scale(1.18); } }
+
+  .dial { display: flex; align-items: center; justify-content: center; gap: 14px; }
+  .val { font-family: var(--display); font-weight: 900; font-size: clamp(76px, 24vw, 112px); line-height: 1; min-width: 3ch; text-align: center; font-variant-numeric: tabular-nums; }
+  .step {
+    width: 56px; height: 56px; border-radius: 50%; border: 2px solid var(--line); background: var(--panel);
+    font-size: 28px; line-height: 1; font-weight: 500; display: grid; place-items: center; user-select: none;
+  }
+  .step:active { background: var(--line); }
+
+  .ruler { position: relative; height: 78px; margin: 0 -2px; }
+  .ruler .rail { position: absolute; left: 0; right: 0; top: 30px; height: 12px; border-radius: 6px; background: var(--panel); border: 1px solid var(--line); }
+  .ruler .ticks { position: absolute; left: 14px; right: 14px; top: 48px; height: 22px; }
+  .ruler .ticks span { position: absolute; top: 0; transform: translateX(-50%); font-size: 12px; color: var(--mute); font-variant-numeric: tabular-nums; }
+  .ruler .ticks span::before { content: ""; display: block; width: 1px; height: 6px; background: var(--line); margin: 0 auto 2px; }
+  .band {
+    position: absolute; top: 18px; height: 36px; border-radius: 10px;
+    left: calc(14px + (100% - 28px) * var(--f1)); width: calc((100% - 28px) * (var(--f2) - var(--f1)));
+    background: repeating-linear-gradient(135deg, rgba(61,220,151,.28) 0 6px, rgba(61,220,151,.14) 6px 12px);
+    border: 2px solid var(--hit); pointer-events: none;
+    transform: scaleX(0); transform-origin: 50% 50%; opacity: 0;
+    transition: transform .55s cubic-bezier(.2,.9,.2,1) .15s, opacity .2s .15s;
+  }
+  .pin {
+    position: absolute; top: 12px; width: 48px; height: 48px; margin-left: -24px; pointer-events: none;
+    left: calc(14px + (100% - 28px) * var(--f));
+    opacity: 0; transform: translateY(-26px) scale(.4);
+    transition: transform .5s cubic-bezier(.3,1.6,.5,1) .55s, opacity .2s .55s;
+  }
+  .pin::before {
+    content: ""; position: absolute; inset: 0; border-radius: 50%;
+    background: radial-gradient(circle, var(--bg) 0 14%, var(--gold) 14% 34%, var(--bg) 34% 52%, var(--gold) 52% 100%);
+    box-shadow: 0 0 0 3px var(--bg), 0 8px 24px rgba(246,201,69,.45);
+  }
+  .ruler.show .band { transform: scaleX(1); opacity: 1; }
+  .ruler.show .pin { opacity: 1; transform: none; }
+  .ruler input[type=range] {
+    position: absolute; inset: 0; width: 100%; height: 78px; margin: 0; background: transparent;
+    -webkit-appearance: none; appearance: none; touch-action: pan-y; cursor: grab;
+  }
+  .ruler input[type=range]::-webkit-slider-runnable-track { height: 78px; background: transparent; border: 0; }
+  .ruler input[type=range]::-moz-range-track { height: 78px; background: transparent; border: 0; }
+  .ruler input[type=range]::-webkit-slider-thumb {
+    -webkit-appearance: none; width: 28px; height: 44px; margin-top: 17px; border-radius: 10px;
+    background: var(--ink); border: 4px solid var(--bg); box-shadow: 0 0 0 2px var(--ink), 0 6px 16px rgba(0,0,0,.5);
+  }
+  .ruler input[type=range]::-moz-range-thumb {
+    width: 20px; height: 36px; border-radius: 10px; background: var(--ink); border: 4px solid var(--bg); box-shadow: 0 0 0 2px var(--ink), 0 6px 16px rgba(0,0,0,.5);
+  }
+  .ruler.noguess input[type=range]::-webkit-slider-thumb { opacity: 0; }
+  .ruler.noguess input[type=range]::-moz-range-thumb { opacity: 0; }
+  .ruler input[type=range]:disabled { cursor: default; z-index: 3; }
+  .ruler input[type=range]:focus-visible { outline: none; }
+  .ruler input[type=range]:focus-visible::-webkit-slider-thumb { box-shadow: 0 0 0 2px var(--ink), 0 0 0 6px var(--gold); }
+  .ruler input[type=range]:focus-visible::-moz-range-thumb { box-shadow: 0 0 0 2px var(--ink), 0 0 0 6px var(--gold); }
+  /* лінійка ведучого: крапки відповідей усіх гравців */
+  .ruler .adots { position: absolute; left: 14px; right: 14px; top: 0; height: 78px; pointer-events: none; }
+  .ruler .adots i { position: absolute; width: 14px; height: 14px; margin-left: -7px; border-radius: 50%; border: 2px solid var(--bg); opacity: .9; animation: pop .35s cubic-bezier(.3,1.6,.5,1) both; }
+  .ruler .adots i.p5 { background: var(--gold); } .ruler .adots i.p4 { background: var(--hit); } .ruler .adots i.p0 { background: var(--miss); }
+  @keyframes pop { from { transform: scale(0); } to { transform: scale(1); } }
+  body.host .ruler { height: 96px; }
+
+  .locked { display: flex; flex-direction: column; align-items: center; gap: 8px; text-align: center; padding: 18px; background: var(--panel); border: 1px solid var(--line); border-radius: 18px; }
+  .locked b { font-family: var(--display); font-weight: 900; font-size: 44px; line-height: 1; }
+  .locked span { color: var(--mute); }
+
+  .reveal { display: flex; flex-direction: column; gap: 14px; animation: rise .45s cubic-bezier(.2,.9,.2,1) .9s both; }
+  @keyframes rise { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: none; } }
+  .verdict { display: flex; align-items: center; justify-content: space-between; gap: 12px; border-radius: 18px; padding: 14px 18px; border: 2px solid var(--line); background: var(--panel); }
+  .verdict .t { font-family: var(--display); font-weight: 700; font-size: 20px; }
+  .verdict .pts { font-family: var(--display); font-weight: 900; font-size: 38px; line-height: 1; }
+  .verdict.p5 { border-color: var(--gold); background: rgba(246,201,69,.12); } .verdict.p5 .pts { color: var(--gold); }
+  .verdict.p4 { border-color: var(--hit); background: rgba(61,220,151,.1); } .verdict.p4 .pts { color: var(--hit); }
+  .verdict.p0 { border-color: #6b3a3a; background: rgba(255,107,90,.08); } .verdict.p0 .pts { color: var(--miss); }
+  .trio { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+  .trio div { background: var(--panel); border: 1px solid var(--line); border-radius: 14px; padding: 10px 8px; text-align: center; }
+  .trio small { display: block; color: var(--mute); font-size: 12px; }
+  .trio b { font-family: var(--display); font-size: 26px; font-variant-numeric: tabular-nums; }
+  .trio .ans b { color: var(--gold); }
+
+  /* ---------- ведучий ---------- */
+  .codebox { display: flex; flex-direction: column; gap: 8px; padding-top: 6px; }
+  .codebox .lbl { color: var(--mute); font-size: 14px; }
+  .bigcode { font-family: var(--display); font-weight: 900; font-size: clamp(54px, 15vw, 120px); letter-spacing: .12em; color: var(--gold); line-height: 1; }
+  .linkrow { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
+  .linkrow code { flex: 1; min-width: 0; background: var(--panel); border: 1px dashed var(--line); border-radius: 12px; padding: 10px 12px; font-size: 14px; word-break: break-all; user-select: all; }
+  .linkrow .btn { width: auto; padding: 10px 16px; font-size: 15px; box-shadow: none; }
+  .joinbox { display: flex; gap: 22px; align-items: center; flex-wrap: wrap; }
+  .qr { background: #fff; border-radius: 18px; padding: 12px; width: 220px; height: 220px; flex: none; box-shadow: 0 0 0 4px var(--gold), 0 18px 40px rgba(0,0,0,.4); }
+  .qr svg, .qr img { display: block; width: 100%; height: 100%; }
+  .seg { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; padding: 6px; background: var(--panel); border: 1px solid var(--line); border-radius: 16px; }
+  .seg button { border: 0; border-radius: 11px; padding: 10px 8px; background: transparent; color: var(--mute); font-weight: 700; }
+  .seg button[aria-pressed="true"] { background: var(--ink); color: var(--bg); }
+  .chips { display: flex; flex-wrap: wrap; gap: 8px; }
+  .chip { display: inline-flex; align-items: center; gap: 8px; background: var(--panel); border: 1px solid var(--line); border-radius: 999px; padding: 6px 14px; font-weight: 500; }
+  .chip::before { content: ""; width: 8px; height: 8px; border-radius: 50%; background: var(--hit); }
+  .chip.off { opacity: .5; } .chip.off::before { background: var(--mute); }
+  .hstat { display: flex; justify-content: space-between; gap: 12px; align-items: baseline; color: var(--mute); }
+  .hstat b { font-family: var(--display); font-size: 22px; color: var(--ink); font-variant-numeric: tabular-nums; }
+  .hans { font-family: var(--display); font-weight: 900; font-size: clamp(64px, 14vw, 140px); line-height: 1; color: var(--gold); }
+  .tally { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+  .tally div { border-radius: 14px; padding: 10px; background: var(--panel); border: 1px solid var(--line); }
+  .tally b { font-family: var(--display); font-size: 28px; display: block; }
+  .tally small { color: var(--mute); font-size: 13px; }
+  .tally .a b { color: var(--gold); } .tally .b b { color: var(--hit); } .tally .c b { color: var(--miss); }
+  .h3 { font-family: var(--display); font-weight: 700; font-size: 13px; letter-spacing: .1em; text-transform: uppercase; color: var(--mute); margin: 0; }
+  .lb { display: grid; gap: 6px; margin: 0; padding: 0; list-style: none; }
+  .lbrow { display: grid; grid-template-columns: 2.6ch 1fr auto; align-items: center; gap: 12px; padding: 10px 14px; background: var(--panel); border: 1px solid var(--line); border-radius: 14px; }
+  .lbrow .rk { font-family: var(--display); font-weight: 900; font-size: 18px; color: var(--mute); font-variant-numeric: tabular-nums; }
+  .lbrow:nth-child(1) .rk { color: var(--gold); } .lbrow:nth-child(2) .rk { color: #cfd8dc; } .lbrow:nth-child(3) .rk { color: #d79a6a; }
+  .lbrow .nm { min-width: 0; }
+  .lbrow .nm b { display: block; font-weight: 700; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .lbrow .nm small { color: var(--mute); font-size: 13px; }
+  .lbrow .sc { font-family: var(--display); font-weight: 900; font-size: 24px; font-variant-numeric: tabular-nums; }
+  .lbempty { color: var(--mute); }
+  pre.share { margin: 0; padding: 14px 16px; background: var(--panel); border: 1px dashed var(--line); border-radius: 14px; font: 16px/1.5 var(--body); white-space: pre-wrap; user-select: all; }
+  .hbar { position: sticky; bottom: 0; padding: 12px 0 4px; background: linear-gradient(to top, var(--bg) 70%, transparent); display: grid; gap: 10px; margin-top: auto; }
+
+  /* ---------- підсумок гравця ---------- */
+  .final-head { display: flex; flex-direction: column; gap: 8px; padding-top: 10px; }
+  .final-head .who { color: var(--mute); font-size: 15px; }
+  .total { font-family: var(--display); font-weight: 900; font-size: clamp(72px, 24vw, 120px); line-height: .95; font-variant-numeric: tabular-nums; }
+  .total small { font-size: .32em; color: var(--mute); font-weight: 500; margin-left: .15em; }
+  .tier { font-family: var(--display); font-weight: 700; font-size: 22px; color: var(--gold); }
+
+  @media (prefers-reduced-motion: reduce) {
+    .target, .live { animation: none; }
+    .band, .pin { transition: none; }
+    .reveal, .btn.pulse, .ruler .adots i { animation: none; }
+    .timer.crit .tnum { animation: none; }
+  }
+</style>
+<script src="https://cdn.jsdelivr.net/npm/mqtt@5.10.1/dist/mqtt.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.min.js"></script>
+</head>
+<body>
+<div class="net" id="net" hidden>Зв'язок</div>
+<main id="app">
+
+  <!-- ===== головна ===== -->
+  <section id="v-home">
+    <div class="hero">
+      <div class="target" aria-hidden="true"></div>
+      <h1>Янушка <em>корпорейшен</em></h1>
+      <div class="game">Вгадай число від 1 до 100</div>
+      <p class="lead">Відповідь на кожне питання — число. Рухай повзунок і влучай у яблучко. На роздуми 30 секунд.</p>
+    </div>
+    <ul class="rules">
+      <li><b class="g">+5</b><span>Яблучко: точне число</span></li>
+      <li><b class="h">+4</b><span>У межах ±10 від правильного</span></li>
+      <li><b class="m">0</b><span>Далі або не встиг за 30 секунд</span></li>
+    </ul>
+    <div class="card">
+      <div class="field">
+        <label for="in-code">Код гри від ведучого</label>
+        <input id="in-code" class="code" type="text" maxlength="5" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="•••••">
+      </div>
+      <div class="field">
+        <label for="in-nick">Твій нік</label>
+        <input id="in-nick" type="text" maxlength="20" autocomplete="off" placeholder="Як тебе називати?">
+      </div>
+      <p class="note" id="home-note"></p>
+      <button class="btn" id="b-join" type="button">Приєднатися</button>
+    </div>
+    <button class="btn ghost" id="b-resume" type="button" hidden>Продовжити гру ведучого</button>
+    <button class="btn ghost" id="b-host" type="button">Я ведучий, створити гру</button>
+  </section>
+
+  <!-- ===== гравець: очікування ===== -->
+  <section id="v-wait" hidden>
+    <div class="waitcard">
+      <div class="live" aria-hidden="true"></div>
+      <h2 id="w-title">Ти в грі</h2>
+      <p id="w-text">Чекаємо, поки ведучий почне.</p>
+    </div>
+    <button class="btn ghost" id="b-leave" type="button">Вийти з гри</button>
+  </section>
+
+  <!-- ===== гравець: раунд ===== -->
+  <section id="v-round" hidden>
+    <div class="round-card">
+      <div class="round-big" id="r-big" aria-hidden="true">1</div>
+      <div class="round-num" id="r-num"></div>
+      <h2 id="r-name"></h2>
+      <p>П'ять запитань, на кожне 30 секунд. Чекаємо, поки ведучий почне раунд.</p>
+    </div>
+  </section>
+
+  <!-- ===== гравець: питання ===== -->
+  <section id="v-q" hidden>
+    <div class="top">
+      <span id="q-count"></span>
+      <span class="score"><span id="q-score">0</span> <small>балів</small></span>
+    </div>
+    <div class="dots" id="dots" aria-hidden="true"></div>
+    <div class="timer" id="timer" role="timer" aria-label="Час на відповідь">
+      <div class="tbar"><div class="tfill" id="tfill"></div></div>
+      <div class="tnum" id="tnum">30</div>
+    </div>
+    <div class="rtag" id="q-round"></div>
+    <p class="question" id="q-text"></p>
+
+    <div class="dial">
+      <button class="step" id="b-minus" type="button" aria-label="Мінус один">−</button>
+      <div class="val" id="val" aria-live="polite">50</div>
+      <button class="step" id="b-plus" type="button" aria-label="Плюс один">+</button>
+    </div>
+
+    <div class="ruler" id="ruler">
+      <div class="rail"></div>
+      <div class="band" id="band"></div>
+      <div class="pin" id="pin"></div>
+      <div class="ticks" id="ticks"></div>
+      <input id="slider" type="range" min="1" max="100" step="1" value="50" aria-label="Твоя відповідь">
+    </div>
+
+    <button class="btn" id="b-lock" type="button">Зафіксувати</button>
+
+    <div class="locked" id="locked" hidden>
+      <b id="lk-val">50</b>
+      <span id="lk-text">Відповідь прийнято. Чекаємо ведучого.</span>
+    </div>
+
+    <div class="reveal" id="reveal" hidden>
+      <div class="verdict" id="verdict"><span class="t" id="v-title"></span><span class="pts" id="v-pts"></span></div>
+      <div class="trio">
+        <div><small>Твоя</small><b id="t-you"></b></div>
+        <div class="ans"><small>Правильна</small><b id="t-ans"></b></div>
+        <div><small>Різниця</small><b id="t-diff"></b></div>
+      </div>
+      <p class="note" id="rv-note">Чекаємо, поки ведучий перейде далі.</p>
+    </div>
+  </section>
+
+  <!-- ===== гравець: підсумок ===== -->
+  <section id="v-final" hidden>
+    <div class="final-head">
+      <div class="who" id="f-who"></div>
+      <div class="total"><span id="f-total">0</span><small id="f-max">/ 125</small></div>
+      <div class="tier" id="f-tier"></div>
+    </div>
+    <div class="tally">
+      <div class="a"><b id="f-a">0</b><small>яблучок</small></div>
+      <div class="b"><b id="f-b">0</b><small>в межах ±10</small></div>
+      <div class="c"><b id="f-c">0</b><small>мимо</small></div>
+    </div>
+    <p class="note">Загальну таблицю покаже ведучий.</p>
+    <button class="btn ghost" id="b-leave2" type="button">Вийти з гри</button>
+  </section>
+
+  <!-- ===== ведучий ===== -->
+  <section id="v-host" hidden>
+
+    <div class="panel" id="h-lobby">
+      <div class="joinbox">
+        <div class="qr" id="h-qr" hidden aria-label="QR-код для входу в гру"></div>
+        <div class="codebox">
+          <div class="lbl" id="h-codelbl">Код гри. Гравці вводять його на головному екрані.</div>
+          <div class="bigcode" id="h-code">•••••</div>
+        </div>
+      </div>
+      <div class="seg" role="group" aria-label="Кількість питань">
+        <button type="button" id="b-n25" aria-pressed="true">Повна гра · 25 питань</button>
+        <button type="button" id="b-n5" aria-pressed="false">Тест · 5 питань</button>
+      </div>
+      <div class="linkrow" id="h-linkrow" hidden>
+        <code id="h-link"></code>
+        <button class="btn ghost" id="b-copylink" type="button">Скопіювати посилання</button>
+      </div>
+      <div class="hstat"><span>Гравців у лобі</span><b id="h-count">0</b></div>
+      <div class="chips" id="h-chips"></div>
+    </div>
+
+    <div class="panel" id="h-round" hidden>
+      <div class="round-card" style="margin-top:4vh">
+        <div class="round-big" id="hr-big" aria-hidden="true">1</div>
+        <div class="round-num" id="hr-num"></div>
+        <h2 id="hr-name" style="font-size:clamp(34px,6vw,64px)"></h2>
+      </div>
+    </div>
+
+    <div class="panel" id="h-q" hidden>
+      <div class="top"><span id="hq-count"></span><span id="hq-round" class="rtag"></span></div>
+      <div class="dots" id="hdots" aria-hidden="true"></div>
+      <p class="question" id="hq-text"></p>
+      <div class="timer" id="htimer">
+        <div class="tbar"><div class="tfill" id="htfill"></div></div>
+        <div class="tnum" id="htnum">30</div>
+      </div>
+      <div class="hstat"><span>Відповіли</span><b id="hq-answered">0 з 0</b></div>
+      <div class="chips" id="hq-chips"></div>
+    </div>
+
+    <div class="panel" id="h-rev" hidden>
+      <div class="top"><span id="hv-count"></span><span id="hv-round" class="rtag"></span></div>
+      <p class="question" id="hv-text"></p>
+      <div style="display:flex;align-items:baseline;gap:14px;flex-wrap:wrap">
+        <span class="hstat" style="gap:14px"><span>Правильна відповідь</span></span>
+        <span class="hans" id="hv-ans">0</span>
+      </div>
+      <div class="ruler show" id="hruler">
+        <div class="rail"></div>
+        <div class="band" id="hband"></div>
+        <div class="pin" id="hpin"></div>
+        <div class="ticks" id="hticks"></div>
+        <div class="adots" id="hadots"></div>
+      </div>
+      <div class="tally">
+        <div class="a"><b id="hv-a">0</b><small>яблучок</small></div>
+        <div class="b"><b id="hv-b">0</b><small>в межах ±10</small></div>
+        <div class="c"><b id="hv-c">0</b><small>мимо</small></div>
+      </div>
+      <h2 class="h3">Топ-5 зараз</h2>
+      <ol class="lb" id="hv-top"></ol>
+    </div>
+
+    <div class="panel" id="h-final" hidden>
+      <h2 class="display" style="font-size:clamp(30px,6vw,56px)">Результати</h2>
+      <ol class="lb" id="hf-list"></ol>
+      <p class="note" id="hf-note"></p>
+      <pre class="share" id="hf-text" hidden></pre>
+    </div>
+
+    <div class="hbar">
+      <p class="note" id="h-note"></p>
+      <button class="btn" id="h-btn" type="button">Почати гру</button>
+      <button class="btn ghost" id="h-btn2" type="button" hidden>Скопіювати результати</button>
+      <button class="btn ghost" id="h-btn3" type="button" hidden>Нова гра</button>
+    </div>
+  </section>
+
+</main>
+
+<script>
+(function () {
+  "use strict";
+
+  var BRAND = "Янушка корпорейшен";
+  var TIME = 30;           // секунд на відповідь
+  var GRACE = 1500;        // мс після таймера, щоб дійшли останні відповіді
+  var PER = 5;
+  var ALPH = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
+  // Публічні безкоштовні MQTT-брокери. Перша літера коду гри каже, через який з них грає кімната.
+  var BROKERS = [
+    { id: "H", url: "wss://broker.hivemq.com:8884/mqtt" },
+    { id: "E", url: "wss://broker.emqx.io:8084/mqtt" }
+  ];
+  var PREFIX = "janushka-corp/";
+
+  var ROUNDS = [
+    "Мистецтво, культура і розваги",
+    "Відомі місця та дива світу",
+    "Україна: чи знаєте ви її?",
+    "Поведінка людей і дивна статистика",
+    "Наука і людське тіло"
+  ];
+
+  var Q = [
+    { q: "Скільки номінацій на Оскар отримав фільм «Титанік» (1997)?", a: 14 },
+    { q: "Скільки років було Моцарту, коли він написав першу симфонію?", a: 8 },
+    { q: "Скільки особистостей було у головного героя фільму «Спліт», включно зі Звіром?", a: 24 },
+    { q: "На скільки частин Волдеморт прагнув розділити свою душу у «Гаррі Поттері»?", a: 7 },
+    { q: "Скільки учасників вирушили з Фродо знищувати Перстень у «Володарі перснів», включно з ним самим?", a: 9 },
+
+    { q: "Скільки рівнів Ейфелевої вежі відкрито для відвідувачів?", a: 3 },
+    { q: "Скільки пронумерованих арок використовували для входу глядачів до Колізею в Стародавньому Римі?", a: 76 },
+    { q: "Скільки офіційних мов має Південно-Африканська Республіка, включно з жестовою?", a: 12 },
+    { q: "Скільки метрів заввишки має центральний купол Тадж-Махала?", a: 58 },
+    { q: "За скільки повних годин рекордсмен облетів Землю регулярними рейсами у 2023 році (округлено до найближчої години)?", a: 30 },
+
+    { q: "Скільки об'єктів України внесено до Списку всесвітньої спадщини ЮНЕСКО станом на 2026 рік?", a: 8 },
+    { q: "Яку кількість перемог у професійному боксі здобув Володимир Кличко за кар'єру?", a: 64 },
+    { q: "Скільки разів Україна перемагала на дорослому Євробаченні?", a: 3 },
+    { q: "Яка висота знаменитого монумента «Батьківщина-мати» в Києві без урахування постаменту?", a: 62 },
+    { q: "Скільки років виповнилось мережі «Львівські круасани» у 2026 році?", a: 11 },
+
+    { q: "Скільки відсотків людей вірять у привидів?", a: 35 },
+    { q: "Який відсоток людей таємно радіють, коли зустріч або вечірка, на яку не дуже хотілося йти, скасовується в останній момент?", a: 65 },
+    { q: "Який відсоток співробітників хоча б раз випадково надсилали повідомлення чи лист не тому адресату або не в той чат?", a: 68 },
+    { q: "Який відсоток людей запам'ятовують ім'я нової людини одразу після знайомства без перепитування чи нагадування?", a: 30 },
+    { q: "Який відсоток домашніх котів віддають перевагу картонній коробці або пакету замість дорогої спеціальної лежанки чи іграшки?", a: 85 },
+
+    { q: "Який відсоток людей у світі має зелені очі?", a: 2 },
+    { q: "Скільки шийних хребців має жирафа, попри її неймовірно довгу шию?", a: 7 },
+    { q: "Який відсоток людей бачить кольорові сни?", a: 80 },
+    { q: "Скільки сердець має восьминіг?", a: 3 },
+    { q: "Скільки відсотків атмосфери Землі приблизно становить азот?", a: 78 }
+  ];
+  // Скільки питань у грі: 25 або 5 у тестовій. Обирає ведучий у лобі, гравці беруть число з його повідомлень.
+  var N = Q.length;
+
+  // Яблучко +5, у межах ±10 — 4, далі або без відповіді — 0.
+  function points(v, ans) {
+    if (v === null || v === undefined) return 0;
+    var d = Math.abs(v - ans);
+    return d === 0 ? 5 : (d <= 10 ? 4 : 0);
+  }
+  function frac(v) { return (v - 1) / 99; }
+
+  /* ---------- дрібні помічники ---------- */
+  function $(id) { return document.getElementById(id); }
+  function mk(tag, cls, text) {
+    var e = document.createElement(tag);
+    if (cls) e.className = cls;
+    if (text !== undefined) e.textContent = text;
+    return e;
+  }
+  function lsGet(k) { try { var s = window.localStorage.getItem(k); return s ? JSON.parse(s) : null; } catch (e) { return null; } }
+  function lsSet(k, v) { try { window.localStorage.setItem(k, v === null ? "" : JSON.stringify(v)); } catch (e) {} }
+  function rnd(n, alpha) {
+    var out = "", i, buf = null;
+    try { buf = new Uint32Array(n); window.crypto.getRandomValues(buf); } catch (e) { buf = null; }
+    for (i = 0; i < n; i++) {
+      var r = buf ? buf[i] : Math.floor(Math.random() * 4294967296);
+      out += alpha.charAt(r % alpha.length);
+    }
+    return out;
+  }
+  var ALNUM = "abcdefghijklmnopqrstuvwxyz0123456789";
+  function tierFor(raw) {
+    var s = raw * 125 / (N * 5); // пороги задані для 125 балів, для короткої гри масштабуємо
+    if (s >= 100) return "Ходяча енциклопедія";
+    if (s >= 80) return "Майже всезнайка";
+    if (s >= 60) return "Інтуїція працює";
+    if (s >= 40) return "Є куди рости";
+    return "Вгадувати теж талант";
+  }
+
+  var VIEWS = ["v-home", "v-wait", "v-round", "v-q", "v-final", "v-host"];
+  function showView(id) {
+    for (var i = 0; i < VIEWS.length; i++) $(VIEWS[i]).hidden = VIEWS[i] !== id;
+    document.body.classList.toggle("host", id === "v-host");
+    window.scrollTo(0, 0);
+  }
+
+  function setN(n) {
+    N = (n === 5 || n === 25) ? n : Q.length;
+    var lists = [$("dots").children, $("hdots").children];
+    for (var k = 0; k < lists.length; k++)
+      for (var i = 0; i < lists[k].length; i++) lists[k][i].style.display = i < N ? "" : "none";
+  }
+
+  // шкала й крапки (однакові в обох ролях)
+  (function () {
+    var marks = [1, 25, 50, 75, 100], h = "", i;
+    for (i = 0; i < marks.length; i++) h += '<span style="left:' + (frac(marks[i]) * 100) + '%">' + marks[i] + "</span>";
+    $("ticks").innerHTML = h;
+    $("hticks").innerHTML = h;
+    var d = "";
+    for (i = 0; i < N; i++) d += "<i></i>";
+    $("dots").innerHTML = d;
+    $("hdots").innerHTML = d;
+  })();
+
+  /* ---------- мережа: MQTT через публічний брокер ---------- */
+  var net = { client: null, up: false, room: "" };
+
+  function paintNet() {
+    var n = $("net");
+    n.hidden = !net.client;
+    n.className = "net" + (net.up ? " up" : "");
+    n.textContent = net.up ? "Підключено" : "Перепідключення…";
+  }
+
+  function netOpen(broker, room, onConn, onMsg, cb) {
+    if (!window.mqtt) { cb(new Error("no-lib")); return; }
+    net.room = room;
+    var first = true, c;
+    try {
+      c = window.mqtt.connect(broker.url, {
+        clientId: "jc_" + rnd(12, ALNUM), clean: true, keepalive: 30,
+        connectTimeout: 7000, reconnectPeriod: 2000, protocolVersion: 4
+      });
+    } catch (e) { cb(e); return; }
+    var timer = setTimeout(function () {
+      if (first) { first = false; try { c.end(true); } catch (e) {} cb(new Error("timeout")); }
+    }, 8000);
+    c.on("connect", function () {
+      net.up = true;
+      if (first) { first = false; clearTimeout(timer); net.client = c; paintNet(); cb(null); }
+      paintNet();
+      onConn();
+    });
+    c.on("close", function () { net.up = false; paintNet(); });
+    c.on("error", function () {});
+    c.on("message", function (topic, payload) {
+      var m = null;
+      try { m = JSON.parse(payload.toString()); } catch (e) { return; }
+      if (m && typeof m === "object") onMsg(topic, m);
+    });
+  }
+
+  function netClose() {
+    if (net.client) { try { net.client.end(true); } catch (e) {} }
+    net.client = null; net.up = false; paintNet();
+  }
+  function tBase() { return PREFIX + net.room; }
+  function netPub(topic, obj, retain) {
+    if (!net.client) return;
+    net.client.publish(topic, JSON.stringify(obj), { qos: 1, retain: !!retain }, function () {});
+  }
+  function netSub(topic) { if (net.client) net.client.subscribe(topic, { qos: 1 }, function () {}); }
+
+  /* =====================================================================
+     ВЕДУЧИЙ
+     ===================================================================== */
+  var H = null, hostTimer = 0, hostDirty = true;
+
+  function hostSave() { lsSet("jc-host", H); }
+
+  function nameMap() {
+    var pids = Object.keys(H.roster).sort(), out = {}, cnt = {};
+    for (var i = 0; i < pids.length; i++) {
+      var nick = H.roster[pids[i]], k = nick.toLowerCase();
+      cnt[k] = (cnt[k] || 0) + 1;
+      out[pids[i]] = cnt[k] > 1 ? nick + " (" + cnt[k] + ")" : nick;
+    }
+    return out;
+  }
+
+  function isOnline(pid) { return (H.seen[pid] || 0) > Date.now() - 25000; }
+  function onlineCount() { var n = 0; for (var p in H.roster) if (isOnline(p)) n++; return n; }
+
+  function totals() {
+    var res = {}, pid, qi;
+    for (pid in H.roster) res[pid] = { s: 0, a: 0, b: 0, ms: 0 };
+    for (qi = 0; qi < N; qi++) {
+      var row = H.ans[qi];
+      if (!row) continue;
+      for (pid in row) {
+        if (!res[pid]) continue;
+        var p = points(row[pid].v, Q[qi].a);
+        res[pid].s += p;
+        if (p === 5) res[pid].a++; else if (p === 4) res[pid].b++;
+        res[pid].ms += row[pid].ms || 0;
+      }
+    }
+    return res;
+  }
+
+  function ranking() {
+    var t = totals(), names = nameMap(), list = [];
+    for (var pid in t) list.push({ pid: pid, name: names[pid], s: t[pid].s, a: t[pid].a, b: t[pid].b, ms: t[pid].ms });
+    list.sort(function (x, y) {
+      return (y.s - x.s) || (y.a - x.a) || (x.ms - y.ms) || (x.name < y.name ? -1 : 1);
+    });
+    return list;
+  }
+
+  function hostPublish() {
+    H.seq++;
+    var s = { v: 1, seq: H.seq, ph: H.ph, qi: H.qi, n: N };
+    if (H.ph === "q") s.dur = TIME;
+    if (H.ph === "reveal") { s.ans = Q[H.qi].a; s.r = H.r; }
+    if (H.ph === "final") s.t = H.t;
+    netPub(tBase() + "/s", s, true);
+    hostSave();
+  }
+
+  function hostOnConn() { netSub(tBase() + "/u/+"); }
+
+  function hostOnMsg(topic, m) {
+    if (!H) return;
+    var i = topic.lastIndexOf("/u/");
+    if (i < 0) return;
+    var pid = topic.slice(i + 3);
+    if (!pid || pid.length > 20) return;
+    var nick = typeof m.n === "string" ? m.n.trim().slice(0, 20) : "";
+    if (!nick) return;
+    if (H.roster[pid] !== nick) { H.roster[pid] = nick; hostDirty = true; }
+    if (!H.seen[pid] || Date.now() - H.seen[pid] > 25000) hostDirty = true;
+    H.seen[pid] = Date.now();
+    if (m.t === "a" && H.ph === "q" && m.q === H.qi) {
+      var row = H.ans[H.qi] || (H.ans[H.qi] = {});
+      if (!row[pid]) {
+        var v = (typeof m.v === "number" && m.v >= 1 && m.v <= 100) ? Math.round(m.v) : null;
+        row[pid] = { v: v, ms: Math.max(0, Math.min(TIME * 1000, +m.ms || 0)) };
+        hostDirty = true;
+        hostSave();
+      }
+    }
+  }
+
+  function hostReveal() {
+    var a = Q[H.qi].a, row = H.ans[H.qi] || {}, r = {};
+    for (var pid in H.roster) {
+      var e = row[pid];
+      r[pid] = [e ? e.v : null, points(e ? e.v : null, a)];
+    }
+    H.r = r;
+    H.ph = "reveal";
+  }
+
+  function hostAdvance() {
+    if (H.ph === "lobby") { H.ph = "round"; H.qi = 0; }
+    else if (H.ph === "round") { H.ph = "q"; H.dl = Date.now() + TIME * 1000; H.ans[H.qi] = H.ans[H.qi] || {}; }
+    else if (H.ph === "q") { hostReveal(); }
+    else if (H.ph === "reveal") {
+      if (H.qi === N - 1) {
+        var t = totals(), out = {};
+        for (var pid in t) out[pid] = [t[pid].s, t[pid].a, t[pid].b];
+        H.t = out; H.ph = "final";
+      } else if ((H.qi + 1) % PER === 0) { H.qi += 1; H.ph = "round"; }
+      else { H.qi += 1; H.ph = "q"; H.dl = Date.now() + TIME * 1000; H.ans[H.qi] = H.ans[H.qi] || {}; }
+    } else return;
+    hostPublish();
+    hostDirty = true;
+    hostRender();
+  }
+
+  function paintChips(box, withAnswer) {
+    box.textContent = "";
+    var names = nameMap(), pids = Object.keys(H.roster).sort(function (x, y) { return names[x] < names[y] ? -1 : 1; });
+    var row = H.ans[H.qi] || {};
+    for (var i = 0; i < pids.length; i++) {
+      var pid = pids[i], c = mk("span", "chip" + (isOnline(pid) ? "" : " off"), names[pid] + (withAnswer && row[pid] ? " ✓" : ""));
+      box.appendChild(c);
+    }
+  }
+
+  function paintLB(ol, list, limit, emptyText) {
+    ol.textContent = "";
+    var n = Math.min(list.length, limit || list.length);
+    if (!n) { ol.appendChild(mk("li", "lbempty", emptyText || "Поки порожньо")); return; }
+    for (var i = 0; i < n; i++) {
+      var d = list[i], li = mk("li", "lbrow");
+      li.appendChild(mk("span", "rk", String(i + 1)));
+      var nm = mk("div", "nm");
+      nm.appendChild(mk("b", "", d.name));
+      nm.appendChild(mk("small", "", d.a + " яблучок · " + d.b + " влучань"));
+      li.appendChild(nm);
+      li.appendChild(mk("span", "sc", String(d.s)));
+      ol.appendChild(li);
+    }
+  }
+
+  function paintHostDots() {
+    var items = $("hdots").children;
+    for (var i = 0; i < N; i++) {
+      var c = "";
+      if (H.ans[i] && (i < H.qi || (i === H.qi && H.ph === "reveal") || H.ph === "final")) {
+        // клас за найкращим результатом гурту не потрібен: просто «пройдено»
+        c = "p4";
+      } else if (i === H.qi && (H.ph === "q")) c = "cur";
+      items[i].className = c;
+    }
+  }
+
+  function hostPanels() {
+    var map = { lobby: "h-lobby", round: "h-round", q: "h-q", reveal: "h-rev", final: "h-final" };
+    for (var k in map) $(map[k]).hidden = k !== H.ph;
+  }
+
+  function hostRender() {
+    hostPanels();
+    var ph = H.ph, btn = $("h-btn"), b2 = $("h-btn2"), b3 = $("h-btn3"), note = $("h-note");
+    btn.hidden = ph === "final";
+    b2.hidden = ph !== "final";
+    b3.hidden = ph !== "final";
+    btn.classList.remove("pulse");
+    note.textContent = "";
+    if (ph === "lobby") {
+      $("h-code").textContent = H.room;
+      var link = location.protocol.indexOf("http") === 0 ? location.href.split("#")[0] + "#" + H.room : "";
+      $("h-linkrow").hidden = !link;
+      $("h-link").textContent = link;
+      var qrBox = $("h-qr");
+      if (link && window.qrcode && qrBox.getAttribute("data-link") !== link) {
+        try {
+          var qr = window.qrcode(0, "M");
+          qr.addData(link); qr.make();
+          qrBox.innerHTML = qr.createSvgTag({ cellSize: 4, margin: 0, scalable: true });
+          qrBox.setAttribute("data-link", link);
+        } catch (e) { qrBox.textContent = ""; }
+      }
+      qrBox.hidden = !link || !qrBox.firstChild;
+      $("h-codelbl").textContent = qrBox.hidden ? "Код гри. Гравці вводять його на головному екрані." : "Скануй QR-код телефоном або введи код на головному екрані.";
+      $("b-n25").setAttribute("aria-pressed", String(N === 25));
+      $("b-n5").setAttribute("aria-pressed", String(N === 5));
+      btn.textContent = "Почати гру";
+      btn.disabled = onlineCount() < 1;
+    } else if (ph === "round") {
+      var r = Math.floor(H.qi / PER);
+      $("hr-big").textContent = r + 1;
+      $("hr-num").textContent = "РАУНД " + (r + 1) + " З " + Math.ceil(N / PER);
+      $("hr-name").textContent = ROUNDS[r];
+      btn.textContent = "Почати раунд"; btn.disabled = false;
+    } else if (ph === "q") {
+      $("hq-count").textContent = "Питання " + (H.qi + 1) + " з " + N;
+      $("hq-round").textContent = ROUNDS[Math.floor(H.qi / PER)];
+      $("hq-text").textContent = Q[H.qi].q;
+      btn.textContent = "Показати відповідь"; btn.disabled = false;
+      paintHostDots();
+    } else if (ph === "reveal") {
+      var a = Q[H.qi].a, row = H.ans[H.qi] || {}, tallyA = 0, tallyB = 0, tallyC = 0, dots = $("hadots"), jitter = 0;
+      $("hv-count").textContent = "Питання " + (H.qi + 1) + " з " + N;
+      $("hv-round").textContent = ROUNDS[Math.floor(H.qi / PER)];
+      $("hv-text").textContent = Q[H.qi].q;
+      $("hv-ans").textContent = a;
+      $("hband").style.setProperty("--f1", frac(Math.max(1, a - 10)));
+      $("hband").style.setProperty("--f2", frac(Math.min(100, a + 10)));
+      $("hpin").style.setProperty("--f", frac(a));
+      dots.textContent = "";
+      for (var pid in H.roster) {
+        var e = row[pid], p = points(e ? e.v : null, a);
+        if (p === 5) tallyA++; else if (p === 4) tallyB++; else tallyC++;
+        if (e && e.v !== null) {
+          var d = mk("i", "p" + p);
+          d.style.left = (frac(e.v) * 100) + "%";
+          d.style.top = (22 + (jitter++ % 4) * 10) + "px";
+          dots.appendChild(d);
+        }
+      }
+      $("hv-a").textContent = tallyA; $("hv-b").textContent = tallyB; $("hv-c").textContent = tallyC;
+      paintLB($("hv-top"), ranking(), 5, "Поки порожньо");
+      btn.textContent = H.qi === N - 1 ? "Показати підсумок" : ((H.qi + 1) % PER === 0 ? "Наступний раунд" : "Наступне питання");
+      btn.disabled = false;
+      paintHostDots();
+    } else if (ph === "final") {
+      paintLB($("hf-list"), ranking(), 0, "Ніхто не грав");
+      $("hf-note").textContent = "Натисни «Скопіювати результати» і надішли всім у чат.";
+    }
+    hostDirty = true;
+    hostTick();
+  }
+
+  // легке оновлення раз на 400 мс: таймер, лічильники, список гравців
+  function hostTick() {
+    if (!H) return;
+    var ph = H.ph;
+    if (ph === "lobby") {
+      if (hostDirty) {
+        paintChips($("h-chips"), false);
+        $("h-count").textContent = onlineCount();
+        $("h-btn").disabled = onlineCount() < 1;
+        hostDirty = false;
+      }
+    } else if (ph === "q") {
+      var rem = Math.max(0, H.dl - Date.now()), sec = Math.ceil(rem / 1000);
+      $("htfill").style.transform = "scaleX(" + (rem / (TIME * 1000)) + ")";
+      $("htnum").textContent = sec;
+      $("htimer").className = "timer" + (sec <= 5 ? " crit" : (sec <= 10 ? " warn" : ""));
+      var row = H.ans[H.qi] || {}, got = Object.keys(row).length, tot = Object.keys(H.roster).length;
+      $("hq-answered").textContent = got + " з " + tot;
+      if (hostDirty) { paintChips($("hq-chips"), true); hostDirty = false; }
+      var done = tot > 0 && got >= tot;
+      $("h-btn").classList.toggle("pulse", done || rem === 0);
+      $("h-note").textContent = rem === 0 ? "Час вийшов. Відповіді показуться автоматично." : (done ? "Усі відповіли. Можна показувати." : "");
+      if (rem === 0 && Date.now() > H.dl + GRACE) hostAdvance();
+    }
+  }
+
+  function hostEnter() {
+    setN(H.n || Q.length);
+    showView("v-host");
+    hostRender();
+    clearInterval(hostTimer);
+    hostTimer = setInterval(hostTick, 400);
+    $("b-resume").hidden = true;
+  }
+
+  function hostBegin(i) {
+    var note = $("home-note");
+    if (i >= BROKERS.length) {
+      note.className = "note bad";
+      note.textContent = "Не вдалося підключитися до сервера зв'язку. Перевір інтернет і спробуй ще раз.";
+      $("b-host").disabled = false;
+      return;
+    }
+    var room = BROKERS[i].id + rnd(4, ALPH);
+    netOpen(BROKERS[i], room, hostOnConn, hostOnMsg, function (err) {
+      if (err && err.message === "no-lib") {
+        note.className = "note bad";
+        note.textContent = "Не завантажилась бібліотека зв'язку. Потрібен інтернет.";
+        $("b-host").disabled = false;
+        return;
+      }
+      if (err) { hostBegin(i + 1); return; }
+      H = { room: room, bi: i, seq: 0, ph: "lobby", qi: 0, n: Q.length, ans: {}, roster: {}, seen: {}, dl: 0, r: {}, t: {} };
+      hostPublish();
+      hostEnter();
+    });
+  }
+
+  function hostResume() {
+    var s = lsGet("jc-host");
+    if (!s || !s.room) return;
+    var b = BROKERS[s.bi || 0];
+    var note = $("home-note");
+    note.className = "note"; note.textContent = "Підключаюсь…";
+    netOpen(b, s.room, hostOnConn, hostOnMsg, function (err) {
+      if (err) { note.className = "note bad"; note.textContent = "Не вдалося підключитися. Спробуй ще раз."; return; }
+      H = s;
+      H.seen = {};
+      hostEnter();
+    });
+  }
+
+  function resultsText() {
+    var list = ranking(), lines = [BRAND + " · результати"];
+    for (var i = 0; i < list.length; i++) lines.push((i + 1) + ". " + list[i].name + " — " + list[i].s);
+    return lines.join("\n");
+  }
+
+  function copyText(text, note, okMsg) {
+    function fallback() {
+      try {
+        var ta = document.createElement("textarea");
+        ta.value = text; ta.style.position = "fixed"; ta.style.opacity = "0";
+        document.body.appendChild(ta); ta.select();
+        var ok = document.execCommand("copy");
+        document.body.removeChild(ta);
+        note.textContent = ok ? okMsg : "Не вдалося скопіювати автоматично. Виділи текст нижче й скопіюй.";
+      } catch (e) { note.textContent = "Не вдалося скопіювати автоматично. Виділи текст нижче й скопіюй."; }
+    }
+    try { navigator.clipboard.writeText(text).then(function () { note.textContent = okMsg; }, fallback); }
+    catch (e) { fallback(); }
+  }
+
+  /* =====================================================================
+     ГРАВЕЦЬ
+     ===================================================================== */
+  var P = null, heart = 0;
+  var deadline = 0, raf = 0, lastSec = -1, timing = false;
+  var el = {
+    slider: $("slider"), val: $("val"), ruler: $("ruler"), band: $("band"), pin: $("pin"),
+    reveal: $("reveal"), lock: $("b-lock"), minus: $("b-minus"), plus: $("b-plus"), verdict: $("verdict"),
+    timer: $("timer"), tfill: $("tfill"), tnum: $("tnum"), locked: $("locked")
+  };
+
+  function pSave() { lsSet("jc-player", { room: P.room, nick: P.nick, pid: P.pid, bi: P.bi, my: P.my, pts: P.pts, dl: P.dl }); }
+  function pTotal() { var s = 0; for (var k in P.pts) s += P.pts[k]; return s; }
+
+  function pAnnounce() { if (P) netPub(tBase() + "/u/" + P.pid, { t: "j", n: P.nick }); }
+
+  function pOnConn() {
+    netSub(tBase() + "/s");
+    pAnnounce();
+    if (P.ph === "q" && P.my[P.qi]) {
+      var e = P.my[P.qi];
+      netPub(tBase() + "/u/" + P.pid, { t: "a", n: P.nick, q: P.qi, v: e.v, ms: e.ms });
+    }
+  }
+
+  function pOnMsg(topic, m) {
+    if (topic.slice(-2) !== "/s") return;
+    if (typeof m.seq !== "number" || m.seq <= P.seq) return;
+    P.seq = m.seq;
+    setN(m.n | 0);
+    if (m.ph === "lobby") pWait();
+    else if (m.ph === "round") pRound(m.qi | 0);
+    else if (m.ph === "q") pQuestion(m.qi | 0, m.seq, +m.dur || TIME);
+    else if (m.ph === "reveal") pReveal(m);
+    else if (m.ph === "final") pFinal(m);
+    pSave();
+  }
+
+  function pWait() {
+    P.ph = "lobby";
+    stopTimer();
+    $("w-title").textContent = "Ти в грі, " + P.nick;
+    $("w-text").textContent = "Чекаємо, поки ведучий почне.";
+    showView("v-wait");
+  }
+
+  function pRound(qi) {
+    P.ph = "round"; P.qi = qi;
+    stopTimer();
+    var r = Math.floor(qi / PER);
+    $("r-big").textContent = r + 1;
+    $("r-num").textContent = "РАУНД " + (r + 1) + " З " + Math.ceil(N / PER);
+    $("r-name").textContent = ROUNDS[r];
+    showView("v-round");
+  }
+
+  function paintQFrame(qi) {
+    $("q-count").textContent = "Питання " + (qi + 1) + " з " + N;
+    $("q-round").textContent = ROUNDS[Math.floor(qi / PER)];
+    $("q-text").textContent = Q[qi].q;
+    $("q-score").textContent = pTotal();
+    var items = $("dots").children;
+    for (var i = 0; i < N; i++) {
+      var c = "";
+      if (P.pts[i] !== undefined && i !== qi) c = "p" + P.pts[i];
+      else if (i === qi) c = "cur";
+      items[i].className = c;
+    }
+    el.ruler.classList.remove("show", "noguess");
+    el.reveal.hidden = true;
+  }
+
+  function setValue(v) {
+    v = Math.max(1, Math.min(100, v));
+    P.cur = v;
+    el.slider.value = v;
+    el.val.textContent = v;
+  }
+
+  function stopTimer() { timing = false; cancelAnimationFrame(raf); }
+
+  function pQuestion(qi, seq, dur) {
+    P.ph = "q"; P.qi = qi;
+    stopTimer();
+    paintQFrame(qi);
+    var my = P.my[qi];
+    if (my) {
+      lockedUI(my.v, true);
+    } else {
+      el.lock.hidden = false; el.timer.hidden = false; el.locked.hidden = true;
+      el.slider.disabled = false; el.minus.disabled = false; el.plus.disabled = false;
+      setValue(50);
+      var dl = P.dl[seq];
+      if (!dl) { dl = Date.now() + dur * 1000; P.dl = {}; P.dl[seq] = dl; }
+      deadline = dl; lastSec = -1; timing = true;
+      tick();
+    }
+    showView("v-q");
+  }
+
+  function tick() {
+    if (!timing) return;
+    var rem = deadline - Date.now();
+    if (rem <= 0) { paintTimer(0); pLock(null); return; }
+    paintTimer(rem);
+    raf = requestAnimationFrame(tick);
+  }
+
+  function paintTimer(rem) {
+    el.tfill.style.transform = "scaleX(" + Math.max(0, Math.min(1, rem / (TIME * 1000))) + ")";
+    var sec = Math.ceil(rem / 1000);
+    if (sec !== lastSec) {
+      lastSec = sec;
+      el.tnum.textContent = sec;
+      el.timer.className = "timer" + (sec <= 5 ? " crit" : (sec <= 10 ? " warn" : ""));
+    }
+  }
+
+  document.addEventListener("visibilitychange", function () { if (!document.hidden && timing) tick(); });
+
+  function lockedUI(v, restored) {
+    el.lock.hidden = true; el.timer.hidden = true;
+    el.slider.disabled = true; el.minus.disabled = true; el.plus.disabled = true;
+    el.locked.hidden = false;
+    if (v === null) {
+      $("lk-val").textContent = "—";
+      $("lk-text").textContent = "Час вийшов. Чекаємо ведучого.";
+    } else {
+      $("lk-val").textContent = v;
+      setValue(v);
+      $("lk-text").textContent = "Відповідь прийнято. Чекаємо ведучого.";
+    }
+  }
+
+  function pLock(v) {
+    var qi = P.qi;
+    if (P.ph !== "q" || P.my[qi]) return;
+    var left = Math.max(0, deadline - Date.now());
+    var ms = Math.min(TIME * 1000, Math.max(0, TIME * 1000 - left));
+    stopTimer();
+    P.my[qi] = { v: v, ms: v === null ? TIME * 1000 : ms };
+    pSave();
+    netPub(tBase() + "/u/" + P.pid, { t: "a", n: P.nick, q: qi, v: v, ms: P.my[qi].ms });
+    lockedUI(v, false);
+  }
+
+  function pReveal(s) {
+    P.ph = "reveal"; P.qi = s.qi | 0;
+    stopTimer();
+    var qi = P.qi, a = +s.ans, mine = s.r && s.r[P.pid];
+    var v = mine ? mine[0] : null, p = mine ? (mine[1] | 0) : 0, none = v === null;
+    P.pts[qi] = p;
+    paintQFrame(qi);
+    el.lock.hidden = true; el.timer.hidden = true; el.locked.hidden = true;
+    el.slider.disabled = true; el.minus.disabled = true; el.plus.disabled = true;
+    var f1 = frac(Math.max(1, a - 10)), f2 = frac(Math.min(100, a + 10));
+    el.band.style.setProperty("--f1", f1);
+    el.band.style.setProperty("--f2", f2);
+    el.pin.style.setProperty("--f", frac(a));
+    el.reveal.hidden = false;
+    el.verdict.className = "verdict p" + p;
+    $("v-title").textContent = none ? (mine ? "Час вийшов" : "Ти не встиг приєднатися") : (p === 5 ? "Яблучко!" : (p === 4 ? "Близько" : "Мимо"));
+    $("v-pts").textContent = "+" + p;
+    if (none) {
+      el.ruler.classList.add("noguess");
+      el.val.textContent = "—";
+      $("t-you").textContent = "—";
+      $("t-diff").textContent = "—";
+    } else {
+      setValue(v);
+      $("t-you").textContent = v;
+      $("t-diff").textContent = v === a ? "0" : "±" + Math.abs(v - a);
+    }
+    $("t-ans").textContent = a;
+    $("rv-note").textContent = qi === N - 1 ? "Чекаємо підсумок від ведучого." : "Чекаємо, поки ведучий перейде далі.";
+    $("q-score").textContent = pTotal();
+    showView("v-q");
+    requestAnimationFrame(function () { requestAnimationFrame(function () { el.ruler.classList.add("show"); }); });
+  }
+
+  function pFinal(s) {
+    P.ph = "final";
+    stopTimer();
+    var t = s.t && s.t[P.pid], score = t ? t[0] : pTotal(), a = t ? t[1] : 0, b = t ? t[2] : 0;
+    $("f-who").textContent = P.nick;
+    $("f-total").textContent = score;
+    $("f-max").textContent = "/ " + (N * 5);
+    $("f-tier").textContent = tierFor(score);
+    $("f-a").textContent = a; $("f-b").textContent = b; $("f-c").textContent = Math.max(0, N - a - b);
+    showView("v-final");
+  }
+
+  function pJoin() {
+    var note = $("home-note"), code = $("in-code").value.toUpperCase().replace(/[^A-Z0-9]/g, ""), nick = $("in-nick").value.trim().slice(0, 20);
+    note.className = "note bad";
+    if (code.length !== 5) { note.textContent = "Код складається з 5 символів. Запитай його в ведучого."; $("in-code").focus(); return; }
+    var bi = -1, i;
+    for (i = 0; i < BROKERS.length; i++) if (BROKERS[i].id === code.charAt(0)) bi = i;
+    if (bi < 0) { note.textContent = "Такого коду не існує. Перевір, чи правильно введено."; $("in-code").focus(); return; }
+    if (!nick) { note.textContent = "Введи нік, щоб тебе впізнали."; $("in-nick").focus(); return; }
+    note.className = "note"; note.textContent = "Підключаюсь…";
+    $("b-join").disabled = true;
+    var saved = lsGet("jc-player");
+    var same = saved && saved.room === code;
+    P = {
+      room: code, nick: nick, pid: (saved && saved.pid) || rnd(10, ALNUM), bi: bi, seq: -1, ph: "", qi: 0, cur: 50,
+      my: same ? (saved.my || {}) : {}, pts: same ? (saved.pts || {}) : {}, dl: same ? (saved.dl || {}) : {}
+    };
+    netOpen(BROKERS[bi], code, pOnConn, pOnMsg, function (err) {
+      $("b-join").disabled = false;
+      if (err) {
+        note.className = "note bad";
+        note.textContent = err.message === "no-lib" ? "Не завантажилась бібліотека зв'язку. Потрібен інтернет." : "Не вдалося підключитися. Перевір інтернет і код гри.";
+        P = null;
+        return;
+      }
+      note.textContent = "";
+      pSave();
+      pWait();
+      clearInterval(heart);
+      heart = setInterval(pAnnounce, 8000);
+    });
+  }
+
+  function leave() {
+    clearInterval(heart); clearInterval(hostTimer);
+    stopTimer(); netClose();
+    P = null; H = null;
+    lsSet("jc-player", null);
+    $("home-note").textContent = "";
+    homeInit();
+    showView("v-home");
+  }
+
+  /* ---------- головний екран ---------- */
+  function homeInit() {
+    var saved = lsGet("jc-player"), hostSaved = lsGet("jc-host");
+    var hash = (location.hash || "").replace("#", "").toUpperCase();
+    if (/^[A-Z0-9]{5}$/.test(hash)) $("in-code").value = hash;
+    else if (saved && saved.room) $("in-code").value = saved.room;
+    if (saved && saved.nick) $("in-nick").value = saved.nick;
+    $("b-resume").hidden = !(hostSaved && hostSaved.room);
+    if (hostSaved && hostSaved.room) $("b-resume").textContent = "Продовжити гру ведучого (код " + hostSaved.room + ")";
+    $("b-host").disabled = false;
+  }
+
+  /* ---------- події ---------- */
+  $("b-join").addEventListener("click", pJoin);
+  $("in-code").addEventListener("input", function () { $("home-note").textContent = ""; });
+  $("in-nick").addEventListener("keydown", function (e) { if (e.key === "Enter") pJoin(); });
+  $("in-code").addEventListener("keydown", function (e) { if (e.key === "Enter") $("in-nick").focus(); });
+  $("b-host").addEventListener("click", function () {
+    if (lsGet("jc-host") && !confirm("Створити нову гру? Попередня гра ведучого буде забута.")) return;
+    $("b-host").disabled = true;
+    $("home-note").className = "note"; $("home-note").textContent = "Створюю гру…";
+    hostBegin(0);
+  });
+  $("b-resume").addEventListener("click", hostResume);
+  $("b-leave").addEventListener("click", leave);
+  $("b-leave2").addEventListener("click", leave);
+
+  el.slider.addEventListener("input", function () { setValue(parseInt(el.slider.value, 10)); });
+  el.minus.addEventListener("click", function () { setValue(P.cur - 1); });
+  el.plus.addEventListener("click", function () { setValue(P.cur + 1); });
+  el.lock.addEventListener("click", function () { pLock(P.cur); });
+
+  $("h-btn").addEventListener("click", hostAdvance);
+  function hostSetN(n) {
+    if (!H || H.ph !== "lobby" || N === n) return;
+    H.n = n; setN(n);
+    hostPublish(); hostRender();
+  }
+  $("b-n25").addEventListener("click", function () { hostSetN(25); });
+  $("b-n5").addEventListener("click", function () { hostSetN(5); });
+  $("h-btn2").addEventListener("click", function () {
+    var text = resultsText(), pre = $("hf-text");
+    // текст завжди видно: якщо буфер обміну заборонено, його можна виділити й скопіювати вручну
+    pre.textContent = text; pre.hidden = false;
+    copyText(text, $("hf-note"), "Результати скопійовано. Встав їх у чат.");
+  });
+  $("h-btn3").addEventListener("click", function () {
+    if (!confirm("Почати нову гру? Результати цієї гри зникнуть.")) return;
+    lsSet("jc-host", null);
+    leave();
+  });
+  $("b-copylink").addEventListener("click", function () { copyText($("h-link").textContent, $("h-note"), "Посилання скопійовано."); });
+
+  document.addEventListener("keydown", function (e) {
+    if (e.key !== "Enter") return;
+    var t = e.target;
+    if (t && (t.tagName === "BUTTON" || t.tagName === "INPUT")) return;
+    if (P && P.ph === "q" && !P.my[P.qi]) pLock(P.cur);
+  });
+
+  homeInit();
+  showView("v-home");
+})();
+</script>
+</body>
+</html>
