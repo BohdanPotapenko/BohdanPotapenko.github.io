@@ -1126,7 +1126,7 @@
     P.ph = "final";
     stopTimer();
     var t = s.t && s.t[P.pid], score = t ? t[0] : pTotal(), a = t ? t[1] : 0, b = t ? t[2] : 0;
-    $("f-who").textContent = P.nick;
+    $("f-who").textContent = P.nick + ", твої бали";
     $("f-total").textContent = score;
     $("f-max").textContent = "/ " + (N * 5);
     $("f-tier").textContent = tierFor(score);
