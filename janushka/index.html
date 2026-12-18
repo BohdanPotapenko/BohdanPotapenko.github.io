@@ -863,7 +863,9 @@
       $("htfill").style.transform = "scaleX(" + (rem / (TIME * 1000)) + ")";
       $("htnum").textContent = sec;
       $("htimer").className = "timer" + (sec <= 5 ? " crit" : (sec <= 10 ? " warn" : ""));
-      var row = H.ans[H.qi] || {}, got = Object.keys(row).length, tot = Object.keys(H.roster).length;
+      // хто вийшов з гри, не рахується: інакше «усі відповіли» ніколи не настане
+      var row = H.ans[H.qi] || {}, got = Object.keys(row).length, tot = 0;
+      for (var rp in H.roster) if (isOnline(rp) || row[rp]) tot++;
       $("hq-answered").textContent = got + " з " + tot;
       if (hostDirty) { paintChips($("hq-chips"), true); hostDirty = false; }
       var done = tot > 0 && got >= tot;
@@ -1181,8 +1183,11 @@
     if (/^[A-Z0-9]{5}$/.test(hash)) $("in-code").value = hash;
     else if (saved && saved.room) $("in-code").value = saved.room;
     if (saved && saved.nick) $("in-nick").value = saved.nick;
-    $("b-resume").hidden = !(hostSaved && hostSaved.room);
+    // Кнопки ведучого видно лише за окремим посиланням ...#host, щоб гравці з QR/посилання не створювали свою гру
+    var isHost = hash === "HOST";
+    $("b-resume").hidden = !(isHost && hostSaved && hostSaved.room);
     if (hostSaved && hostSaved.room) $("b-resume").textContent = "Продовжити гру ведучого (код " + hostSaved.room + ")";
+    $("b-host").hidden = !isHost;
     $("b-host").disabled = false;
   }
 
@@ -1234,6 +1239,7 @@
     if (P && P.ph === "q" && !P.my[P.qi]) pLock(P.cur);
   });
 
+  window.addEventListener("hashchange", function () { if (!$("v-home").hidden) homeInit(); });
   homeInit();
   showView("v-home");
 })();
