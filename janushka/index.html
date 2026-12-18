@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Янушка корпорейшен</title>
+<title>TS TeamBuilding</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Onest:wght@400;500;700&family=Unbounded:wght@500;700;900&display=swap" rel="stylesheet">
@@ -66,7 +66,7 @@
     animation: spin 14s linear infinite;
   }
   @keyframes spin { to { transform: rotate(360deg); } }
-  .hero h1 { font-size: clamp(30px, 9.4vw, 52px); line-height: 1.04; }
+  .hero h1 { font-size: clamp(28px, 8.6vw, 52px); line-height: 1.04; }
   .hero h1 em { display: block; font-style: normal; color: var(--gold); }
   .game { font-family: var(--display); font-weight: 500; font-size: 13px; letter-spacing: .12em; text-transform: uppercase; color: var(--mute); }
   .lead { color: var(--mute); margin: 0; font-size: 18px; max-width: 46ch; }
@@ -211,9 +211,6 @@
   .joinbox { display: flex; gap: 22px; align-items: center; flex-wrap: wrap; }
   .qr { background: #fff; border-radius: 18px; padding: 12px; width: 220px; height: 220px; flex: none; box-shadow: 0 0 0 4px var(--gold), 0 18px 40px rgba(0,0,0,.4); }
   .qr svg, .qr img { display: block; width: 100%; height: 100%; }
-  .seg { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; padding: 6px; background: var(--panel); border: 1px solid var(--line); border-radius: 16px; }
-  .seg button { border: 0; border-radius: 11px; padding: 10px 8px; background: transparent; color: var(--mute); font-weight: 700; }
-  .seg button[aria-pressed="true"] { background: var(--ink); color: var(--bg); }
   .chips { display: flex; flex-wrap: wrap; gap: 8px; }
   .chip { display: inline-flex; align-items: center; gap: 8px; background: var(--panel); border: 1px solid var(--line); border-radius: 999px; padding: 6px 14px; font-weight: 500; }
   .chip::before { content: ""; width: 8px; height: 8px; border-radius: 50%; background: var(--hit); }
@@ -264,7 +261,7 @@
   <section id="v-home">
     <div class="hero">
       <div class="target" aria-hidden="true"></div>
-      <h1>Янушка <em>корпорейшен</em></h1>
+      <h1>TS <em>TeamBuilding</em></h1>
       <div class="game">Вгадай число від 1 до 100</div>
       <p class="lead">Відповідь на кожне питання — число. Рухай повзунок і влучай у яблучко. На роздуми 30 секунд.</p>
     </div>
@@ -382,10 +379,6 @@
           <div class="bigcode" id="h-code">•••••</div>
         </div>
       </div>
-      <div class="seg" role="group" aria-label="Кількість питань">
-        <button type="button" id="b-n25" aria-pressed="true">Повна гра · 25 питань</button>
-        <button type="button" id="b-n5" aria-pressed="false">Тест · 5 питань</button>
-      </div>
       <div class="linkrow" id="h-linkrow" hidden>
         <code id="h-link"></code>
         <button class="btn ghost" id="b-copylink" type="button">Скопіювати посилання</button>
@@ -458,7 +451,7 @@
 (function () {
   "use strict";
 
-  var BRAND = "Янушка корпорейшен";
+  var BRAND = "TS TeamBuilding";
   var TIME = 30;           // секунд на відповідь
   var GRACE = 1500;        // мс після таймера, щоб дійшли останні відповіді
   var PER = 5;
@@ -798,8 +791,6 @@
       }
       qrBox.hidden = !link || !qrBox.firstChild;
       $("h-codelbl").textContent = qrBox.hidden ? "Код гри. Гравці вводять його на головному екрані." : "Скануй QR-код телефоном або введи код на головному екрані.";
-      $("b-n25").setAttribute("aria-pressed", String(N === 25));
-      $("b-n5").setAttribute("aria-pressed", String(N === 5));
       btn.textContent = "Почати гру";
       btn.disabled = onlineCount() < 1;
     } else if (ph === "round") {
@@ -876,7 +867,7 @@
   }
 
   function hostEnter() {
-    setN(H.n || Q.length);
+    H.n = Q.length; setN(H.n); // тестову гру на 5 питань прибрано
     showView("v-host");
     hostRender();
     clearInterval(hostTimer);
@@ -1212,13 +1203,6 @@
   el.lock.addEventListener("click", function () { pLock(P.cur); });
 
   $("h-btn").addEventListener("click", hostAdvance);
-  function hostSetN(n) {
-    if (!H || H.ph !== "lobby" || N === n) return;
-    H.n = n; setN(n);
-    hostPublish(); hostRender();
-  }
-  $("b-n25").addEventListener("click", function () { hostSetN(25); });
-  $("b-n5").addEventListener("click", function () { hostSetN(5); });
   $("h-btn2").addEventListener("click", function () {
     var text = resultsText(), pre = $("hf-text");
     // текст завжди видно: якщо буфер обміну заборонено, його можна виділити й скопіювати вручну
